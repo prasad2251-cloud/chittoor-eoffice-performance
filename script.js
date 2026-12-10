@@ -1524,7 +1524,12 @@ function setupRefresh() {
     "click",
     () => {
 
-      load();
+      if (window.__eofficeUploadedData && DATA) {
+        render();
+        updateLastLoaded();
+      } else {
+        load();
+      }
 
     }
   );
@@ -1670,3 +1675,18 @@ document.addEventListener(
 
   }
 );
+
+
+/* ============================================================
+   EXCEL UPLOAD BRIDGE
+   Called by upload.js after the selected workbook is validated.
+   ============================================================ */
+function setUploadedEofficeData(nextData) {
+  if (!nextData || !Array.isArray(nextData.records) || !nextData.records.length) {
+    throw new Error("The uploaded Excel file contains no section/unit records.");
+  }
+  DATA = nextData;
+  window.__eofficeUploadedData = true;
+  render();
+  window.dispatchEvent(new CustomEvent("eoffice:data-updated"));
+}

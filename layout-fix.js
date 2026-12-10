@@ -210,6 +210,8 @@
   `;
   document.head.appendChild(style);
 
+  window.addEventListener('eoffice:rerender-groups', render);
+
   let tries=0;
   const timer=setInterval(()=>{
     tries++;
@@ -603,3 +605,17 @@
   setTimeout(applyHoverNames, 2500);
 })();
 
+
+
+/* Re-render grouped organisation tables whenever a new Excel workbook is loaded. */
+window.addEventListener('eoffice:data-updated', function () {
+  try {
+    if (typeof DATA !== 'undefined' && Array.isArray(DATA.records) && DATA.records.length) {
+      const root = document.getElementById('groupedEoffice');
+      if (root) {
+        const event = new Event('eoffice:rerender-groups');
+        window.dispatchEvent(event);
+      }
+    }
+  } catch (err) { console.error('E-Office group refresh:', err); }
+});
