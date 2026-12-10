@@ -216,12 +216,12 @@
       if (typeof window.setUploadedEofficeData !== "function") {
         throw new Error("Dashboard upload bridge is missing. Please deploy the updated script.js.");
       }
-      window.__eofficeLastParsedData = data;
       window.setUploadedEofficeData(data);
       const detail = data.report_type === "employee-designation-report"
         ? " active employees; excluded " + data.inactive_count + " inactive (# Section) records"
         : data.report_type === "section-summary" ? " section/unit records" : " records";
-      say("✓ " + file.name + " parsed successfully: " + data.records.length + detail + ". Publishing to the central database…", "success");
+      say("✓ " + file.name + " loaded successfully: " + data.records.length + detail +
+        ". Dashboard figures refreshed. This browser-only upload is temporary; central storage is required to share it with all users and retain it after refresh.", "success");
     } catch (error) {
       console.error("E-Office upload error:", error);
       say("Upload failed: " + error.message, "error");

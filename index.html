@@ -61,9 +61,8 @@
     <div class="panel-head"><div><h3>📊 E-Office Data by Organisation</h3><span>Police Stations • Sub-Divisions • Office Staff • Special Units</span></div><span id="tableCount">0 records</span></div>
     <div class="upload-panel panel">
       <div class="upload-head">
-        <div><strong>📤 Upload E-Office Excel Report</strong><small>Admin uploads the latest report; all users see the centrally saved data.</small></div>
-        <button type="button" id="adminLoginBtn" class="upload-button">🔐 Admin Login</button>
-        <label id="chooseExcelLabel" class="upload-button" for="eofficeExcel">Choose Excel File</label>
+        <div><strong>📤 Upload E-Office Excel Report</strong><small>Select the latest Excel report to refresh the dashboard.</small></div>
+        <label class="upload-button" for="eofficeExcel">Choose Excel File</label>
         <input id="eofficeExcel" type="file" accept=".xlsx,.xls,.csv" hidden>
       </div>
       <div id="uploadStatus" class="upload-status">No new Excel file selected. The dashboard will use data.json until a file is uploaded.</div>
@@ -84,7 +83,5 @@
 <script src="layout-fix.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="upload.js"></script>
-<script src="config.js"></script>
-<script src="central.js"></script>
 </body>
 </html>

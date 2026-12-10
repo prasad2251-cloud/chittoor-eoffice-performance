@@ -1545,11 +1545,6 @@ async function load() {
 
   try {
 
-    if (typeof window.loadCentralEofficeData === "function") {
-      const loadedCentral = await window.loadCentralEofficeData();
-      if (loadedCentral) return;
-    }
-
     const response =
       await fetch(
         "data.json?v=" +
