@@ -1,28 +1,37 @@
-CHITTOOR POLICE — E-OFFICE EXCEL UPLOAD UPDATE
+CHITTOOR POLICE — E-OFFICE DASHBOARD WITH EXCEL UPLOAD (V3)
 
-Files in this package:
+PACKAGE FILES
 - index.html
 - style.css
 - script.js
 - layout-fix.js
 - upload.js
 
-WHAT THIS UPDATE DOES
-1. Adds an Excel upload panel to the existing E-Office dashboard.
-2. Reads the supplied AP E-Office FILE SUMMARY REPORT format (Excel XML saved with .xls extension).
-3. Maps Section(s), Opening Balance, Created, Received, Closed, Forwarded, Total Disposed, Parked, Merged, all pendency age buckets, Total Pendency and Average Pending Days.
-4. Refreshes the dashboard cards, rankings, performance, trends, detail table, reports and section/unit chart/table.
-5. Displays the supplied report as SECTION / UNIT SUMMARY. The supplied report has 42 section/unit rows; it does not contain individual employee names, so the dashboard does not label these as employee-level records.
+V3 CHANGE
+- Added a separate AS ON date beside the Reporting Period in the blue header.
+- AS ON date uses the visitor's device local date in DD-MM-YYYY format.
+- It refreshes immediately on page load and every minute, so it updates after midnight even if the page remains open.
+- Reporting Period continues to come from the uploaded Excel report or existing data.json.
 
-DEPLOYMENT
-1. Keep a backup of the current GitHub Pages files.
-2. Replace the existing index.html, style.css, script.js and layout-fix.js with the files in this package.
-3. Upload the new upload.js into the same folder as index.html.
-4. Keep existing image files (2222.png, 3333.png, 4444.png), subdivision.html, quicklinks.html and other linked assets.
-5. Commit/publish the changes on GitHub Pages.
-6. Open the dashboard, press Choose Excel File, and select the latest E-Office report.
+EXCEL UPLOAD FEATURES
+1. Upload panel supports .xls, .xlsx and .csv files.
+2. Parses the supplied AP E-Office FILE SUMMARY REPORT format (Excel 2003 SpreadsheetML saved with .xls extension) directly.
+3. Maps section/unit, opening balance, created, received, closed, forwarded, total disposed, parked, merged, pendency age buckets, total pendency and average pending days.
+4. Refreshes dashboard cards, rankings, performance, trends, detail table, reports and grouped section/unit view.
+5. The supplied report contains section/unit summaries, not individual employee names. The dashboard therefore labels these as section/unit summary records.
 
-IMPORTANT LIMITATION
-This is browser-side upload. The selected workbook is processed in the browser and is not sent to a server. The uploaded data is available in that browser session only. After reopening the page, upload the latest report again. A permanent shared upload for all users requires a backend/database and authenticated upload service; GitHub Pages alone is static hosting.
+GITHUB PAGES DEPLOYMENT
+1. Keep a backup of the current repository files.
+2. Replace the existing index.html, style.css, script.js and layout-fix.js with the files in this ZIP.
+3. Add/replace upload.js in the same repository folder as index.html.
+4. Keep existing assets and pages such as 2222.png, 3333.png, 4444.png, data.json, subdivision.html, subdivision_data.json and quicklinks.html.
+5. Commit the changes.
+6. Open the GitHub Pages dashboard and press Ctrl+F5.
+7. Click Choose Excel File and select the latest E-Office report.
 
-The .xlsx/.csv and conventional workbook fallback uses the SheetJS CDN, so internet access is required for that fallback. The supplied XML-based .xls report is parsed directly in the browser.
+IMPORTANT LIMITATIONS
+- The selected Excel workbook is processed in the browser only. It is not permanently stored on GitHub or shared with other users.
+- After reopening the dashboard, select/upload the latest Excel report again.
+- Permanent shared uploads and user login require a backend/database and authenticated upload service; GitHub Pages alone is static hosting.
+- Standard .xlsx/.csv workbook reading uses the SheetJS CDN and therefore needs internet access. The supplied XML-based .xls report is parsed directly in the browser.
+- The AS ON date follows each visitor's computer/device local date and time settings.

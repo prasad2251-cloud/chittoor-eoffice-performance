@@ -1645,6 +1645,24 @@ async function load() {
 
 
 /* ============================================================
+   AUTOMATIC AS-ON DATE
+   Uses the visitor's device local date; format DD-MM-YYYY.
+   Refreshes every minute so the date changes after midnight
+   even when the dashboard remains open.
+   ============================================================ */
+function updateAsOnDate() {
+  const el = $("asOnDate");
+  if (!el) return;
+
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, "0");
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const year = now.getFullYear();
+
+  el.textContent = "AS ON: " + day + "-" + month + "-" + year;
+}
+
+/* ============================================================
    LAST LOADED
    ============================================================ */
 
@@ -1670,6 +1688,9 @@ document.addEventListener(
   () => {
 
     setupTabs();
+
+    updateAsOnDate();
+    setInterval(updateAsOnDate, 60000);
 
     load();
 
