@@ -1,0 +1,97 @@
+CHITTOOR POLICE E-OFFICE DASHBOARD — CENTRAL DATABASE V7
+=======================================================
+
+WHAT THIS VERSION DOES
+- Adds an Admin Login button to the existing dashboard.
+- Admin selects the latest Excel report; upload.js parses it in the browser.
+- The parsed report is posted to a Google Apps Script Web App.
+- Apps Script stores the report in a Google Sheet.
+- Every dashboard visitor reads the same latest saved report from Apps Script.
+- On refresh, the dashboard tries central data first and uses data.json only as a fallback.
+
+IMPORTANT: SETUP IS REQUIRED BEFORE DEPLOYING THE FRONT END.
+Do not upload these files to GitHub and expect central sharing to work until you deploy
+Code.gs and paste the Web App URL into config.js.
+
+PART A — CREATE THE GOOGLE DATABASE
+1. Sign in to the Google account that will own the database.
+2. Open https://script.google.com/ and click New project.
+3. Rename it: Chittoor Police E-Office Dashboard API.
+4. Open Code.gs in this ZIP, copy all its contents, and replace the editor contents.
+5. Save the project.
+6. In the function dropdown, select setupDatabase and click Run.
+7. Approve Google's permissions when prompted.
+8. Open Executions / Logs. Copy the Google Sheets database URL shown in the log.
+   Keep this Sheet under the authorised department account. Do not share edit access publicly.
+
+PART B — SET THE ADMIN PASSWORD
+1. In Apps Script, open Project Settings (gear icon).
+2. Find Script Properties and click Add script property.
+3. Property: ADMIN_PASSWORD
+4. Value: create a strong, unique password and keep it confidential.
+5. Save Script Properties.
+6. Do not put the password in config.js, GitHub, or the README.
+
+PART C — DEPLOY THE WEB APP
+1. Click Deploy > New deployment.
+2. Select type: Web app.
+3. Description: Chittoor E-Office Central Database API.
+4. Execute as: Me.
+5. Who has access: Anyone.
+   This allows dashboard visitors to read the latest published report. Upload writes
+   are password-protected by ADMIN_PASSWORD in the Apps Script project.
+6. Click Deploy and authorise if asked.
+7. Copy the Web app URL. It must end in /exec.
+8. In this ZIP, open config.js and replace:
+   PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE
+   with the full Web app URL, keeping the single quotes.
+   Example format only: https://script.google.com/macros/s/DEPLOYMENT_ID/exec
+9. Save config.js.
+
+PART D — UPLOAD THE FRONT-END FILES TO GITHUB
+Replace these files in the ROOT of your existing GitHub Pages repository:
+- index.html
+- style.css
+- script.js
+- layout-fix.js
+- upload.js
+- config.js
+- central.js
+
+Do not delete existing image files (2222.png, 3333.png, 4444.png), data.json,
+subdivision.html, quicklinks.html, or other assets/pages.
+Also keep Code.gs and SETUP_GUIDE.txt locally for administration; they do not need
+to be placed in the public GitHub repository.
+Commit the changes. Wait for GitHub Pages deployment, then open the dashboard and
+press Ctrl+F5.
+
+PART E — FIRST ADMIN UPLOAD
+1. Open the dashboard.
+2. Click Admin Login and enter the ADMIN_PASSWORD you configured in Script Properties.
+3. Choose the latest E-Office Excel file.
+4. Wait for the message confirming it was saved centrally.
+5. Open the dashboard in another browser/device or refresh it. It should load the
+   centrally saved report rather than the October data.json.
+
+IMPORTANT LIMITATIONS / SECURITY
+- The password is checked by Apps Script when an upload is submitted; the browser
+  does not contain the password in the source code.
+- The Web App read endpoint is public because all dashboard visitors need to read
+  the current report. Do not put confidential or unrelated data in this database.
+- Anyone with the Admin password can publish a replacement report. Share it only
+  with the authorised administrator.
+- If Apps Script deployment is changed, deploy a new version and update config.js
+  if the Web App URL changes.
+- The current Excel parser supports the supplied AP E-Office SpreadsheetML report
+  layout and the SheetJS-supported Excel/CSV layouts already present in upload.js.
+- The source report does not provide current pendency buckets; those values remain
+  zero where the source does not supply them. Do not interpret zero as verified
+  zero pending files.
+
+TROUBLESHOOTING
+- “Central data unavailable”: verify config.js URL ends with /exec and deploy access
+  is set to Anyone.
+- “Central save could not be verified”: verify ADMIN_PASSWORD, Apps Script deployment,
+  and that setupDatabase() was run.
+- If you edit Code.gs after deployment, use Deploy > Manage deployments > Edit >
+  select New version > Deploy.

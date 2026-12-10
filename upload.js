@@ -74,34 +74,35 @@
   function fromSpreadsheetML(xmlText, fileName) {
     const rows = xmlRows(xmlText);
     const periodRow = rows.find(r => clean(r[1]).toLowerCase().startsWith("period"));
-    const reportingPeriod = periodRow ? clean(periodRow[2] || periodRow[4]) : "";
+    const reportingPeriod = periodRow ? clean(periodRow[4] || periodRow[2]) : "";
 
-    // AP E-Office FILE DISPOSAL TIME TAKEN REPORT (DESIGNATION WISE)
-    // Columns: S.No, Designation, Employee Name, Section, Opening Inbox+Created,
-    // Opening Parked, Created, Received, UnParked, Disposed A, Parked B, Total C, Avg response.
-    const employeeRows = rows.filter(r => /^\d+$/.test(clean(r[1])) && clean(r[3]) && clean(r[4]));
+    // FILE DISPOSAL TIME TAKEN REPORT (DESIGNATION WISE)
+    // SpreadsheetML uses sparse physical column indexes; do not treat cells as sequential.
+    // 1 S.No | 2 Designation | 3 Employee | 5 Section | 7 Opening inbox
+    // 9 Opening parked | 10 Created | 11 Received | 13 Unparked
+    // 14 Disposed A | 15 Parked B | 16 Total C | 18 Avg response time
+    const employeeRows = rows.filter(r => /^\d+$/.test(clean(r[1])) && clean(r[3]) && clean(r[5]));
     if (employeeRows.length) {
       const allRecords = employeeRows.map(row => {
-        const section = clean(row[4]);
-        const inactive = /^\s*#/.test(section);
-        const avgResponseText = clean(row[13]);
-        const openingInbox = num(row[5]);
-        const openingParked = num(row[6]);
-        const disposedA = num(row[10]);
-        const disposedB = num(row[11]);
-        const disposedC = num(row[12]);
+        const section = clean(row[5]);
+        const avgResponseText = clean(row[18]);
+        const openingInbox = num(row[7]);
+        const openingParked = num(row[9]);
+        const disposedA = num(row[14]);
+        const disposedB = num(row[15]);
+        const disposedC = num(row[16]);
         return {
           serial_no: clean(row[1]),
           designation: clean(row[2]),
           employee: clean(row[3]),
-          unit_designation: section.replace(/^\s*#\s*/, "").trim(),
+          unit_designation: section,
           section_original: section,
           opening_balance: openingInbox + openingParked,
           opening_inbox_created: openingInbox,
           opening_parked_only: openingParked,
-          created: num(row[7]),
-          received: num(row[8]),
-          unparked: num(row[9]),
+          created: num(row[10]),
+          received: num(row[11]),
+          unparked: num(row[13]),
           disposed_closed: disposedA,
           disposed_forwarded: 0,
           disposed_total: disposedC || (disposedA + disposedB),
@@ -115,55 +116,32 @@
           pendency_over_60_days: 0,
           average_pending_days: responseDays(avgResponseText),
           average_response_time: avgResponseText,
-          inactive,
+          inactive: false,
           __employeeReport: true
         };
       });
-      const records = allRecords.filter(r => !r.inactive);
-      const inactive_records = allRecords.filter(r => r.inactive);
-      if (!records.length) throw new Error("No active employee records were found. Check the Section column.");
+      const records = allRecords;
       const sumKeys = ["opening_balance", "created", "received", "unparked", "disposed_closed", "disposed_total", "parked"];
       const district_total = {};
       sumKeys.forEach(key => district_total[key] = records.reduce((sum, r) => sum + num(r[key]), 0));
       district_total.disposed_forwarded = 0;
       district_total.merged = 0;
-      district_total.total_pendency = 0; // Not supplied in this source report.
+      district_total.total_pendency = 0; // Not supplied by this report.
       district_total.average_pending_days = records.reduce((sum, r) => sum + num(r.average_pending_days), 0) / records.length;
       return {
         report_type: "employee-designation-report",
         record_granularity: "Employee / Designation / Section",
         reporting_period: reportingPeriod || ("Uploaded: " + new Date().toLocaleDateString("en-IN")),
         record_count: records.length,
-        inactive_count: inactive_records.length,
-        inactive_records,
+        inactive_count: 0,
+        inactive_records: [],
         district_total,
         records,
         source_file: fileName
       };
     }
 
-    // Compatibility fallback for the earlier section-summary Excel format.
-    const records = [];
-    let totalRow = null;
-    rows.forEach(row => {
-      const serial = clean(row[1]);
-      const section = clean(row[2]);
-      if (/^total$/i.test(serial)) { totalRow = row; return; }
-      if (!/^\d+$/.test(serial) || !section) return;
-      records.push({ employee: "Section Summary", unit_designation: section,
-        opening_balance: num(row[5]), created: num(row[6]), received: num(row[11]),
-        disposed_closed: num(row[11]), disposed_forwarded: num(row[13]), disposed_total: num(row[15]),
-        parked: num(row[16]), merged: num(row[17]), pendency_0_7_days: num(row[18]),
-        pendency_8_15_days: num(row[19]), pendency_16_30_days: num(row[20]),
-        pendency_31_60_days: num(row[21]), pendency_over_60_days: num(row[22]),
-        total_pendency: num(row[23]), average_pending_days: num(row[24]), __reportSectionSummary: true });
-    });
-    if (!records.length) throw new Error("Could not identify employee rows or section summary rows in this Excel report.");
-    const keys = ["opening_balance","created","received","disposed_closed","disposed_forwarded","disposed_total","parked","merged","pendency_0_7_days","pendency_8_15_days","pendency_16_30_days","pendency_31_60_days","pendency_over_60_days","total_pendency"];
-    const district_total = {};
-    keys.forEach(k => district_total[k] = records.reduce((a,r) => a + num(r[k]), 0));
-    district_total.average_pending_days = weightedAverage(district_total);
-    return { report_type:"section-summary", record_granularity:"Section / Unit", reporting_period:reportingPeriod || ("Uploaded: " + new Date().toLocaleDateString("en-IN")), record_count:records.length, district_total, records, source_file:fileName };
+    throw new Error("This file does not contain employee-wise rows in the expected columns (S.No., Designation, Employee Name, Section). Please upload the latest employee-wise report.");
   }
 
   const normalize = s => clean(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -238,12 +216,12 @@
       if (typeof window.setUploadedEofficeData !== "function") {
         throw new Error("Dashboard upload bridge is missing. Please deploy the updated script.js.");
       }
+      window.__eofficeLastParsedData = data;
       window.setUploadedEofficeData(data);
       const detail = data.report_type === "employee-designation-report"
         ? " active employees; excluded " + data.inactive_count + " inactive (# Section) records"
         : data.report_type === "section-summary" ? " section/unit records" : " records";
-      say("✓ " + file.name + " loaded successfully: " + data.records.length + detail +
-        ". Dashboard figures refreshed. This browser-only upload is temporary; central storage is required to share it with all users and retain it after refresh.", "success");
+      say("✓ " + file.name + " parsed successfully: " + data.records.length + detail + ". Publishing to the central database…", "success");
     } catch (error) {
       console.error("E-Office upload error:", error);
       say("Upload failed: " + error.message, "error");

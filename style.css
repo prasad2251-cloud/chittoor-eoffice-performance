@@ -567,3 +567,7 @@ footer{
 .upload-status{font-size:11px;color:#60718d;margin-top:10px}
 .upload-status.success{color:#07875b;font-weight:700}
 .upload-status.error{color:#c03945;font-weight:700}
+
+/* Central database Admin Login button */
+#adminLoginBtn { cursor:pointer; border:0; }
+#chooseExcelLabel { cursor:pointer; }
