@@ -164,8 +164,8 @@ function calculateDistrictAvgPending(t) {
 function nameOf(r) {
 
   return (
-    r.unit_designation ||
     r.employee ||
+    r.unit_designation ||
     "Unknown"
   );
 }
@@ -691,7 +691,7 @@ function renderPerformance(rows) {
                 )
               }
 
-              • Avg days:
+              • Avg response (days):
               ${
                 Number(
                   r.average_pending_days ||
@@ -1012,7 +1012,7 @@ function renderEmployeeDetail(
 
               ${
                 esc(
-                  r.unit_designation
+                  r.designation ? (r.designation + " • " + r.unit_designation) : r.unit_designation
                 )
               }
 

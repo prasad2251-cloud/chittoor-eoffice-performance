@@ -35,3 +35,13 @@ IMPORTANT LIMITATIONS
 - Permanent shared uploads and user login require a backend/database and authenticated upload service; GitHub Pages alone is static hosting.
 - Standard .xlsx/.csv workbook reading uses the SheetJS CDN and therefore needs internet access. The supplied XML-based .xls report is parsed directly in the browser.
 - The AS ON date follows each visitor's computer/device local date and time settings.
+
+
+V4 EMPLOYEE REPORT UPDATE
+-------------------------
+Supports the supplied AP E-Office FILE DISPOSAL TIME TAKEN REPORT (DESIGNATION WISE) in Excel 2003 SpreadsheetML .xls format.
+The upload reads S.No, Designation, Employee Name, Section, opening balances, files created/received/unparked, disposal columns A/B/C and average response time.
+INACTIVE RULE: any employee whose Section field begins with # is marked inactive and excluded from active dashboard records, rankings, totals and charts. The inactive rows are retained in the in-memory upload object as inactive_records; the original Excel file is not modified.
+
+IMPORTANT DATA SHARING LIMITATION
+This package processes the Excel file in the browser. It does not yet save the upload to a central database. After browser refresh/reopen, GitHub Pages will load data.json again. To make one admin upload visible to every user persistently, a server-side backend (for example, a deployed Google Apps Script web app with restricted admin access and shared read access) must be configured and deployed. Do not put admin passwords or private credentials in these public GitHub files.
