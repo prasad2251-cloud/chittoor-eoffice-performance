@@ -1545,6 +1545,24 @@ async function load() {
 
   try {
 
+    // Prefer the most recently uploaded Excel report saved in this browser.
+    // This prevents the old data.json report from replacing it after refresh.
+    try {
+      const saved = localStorage.getItem("chittoor_eoffice_uploaded_report_v1");
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && Array.isArray(savedData.records) && savedData.records.length) {
+          DATA = savedData;
+          window.__eofficeUploadedData = true;
+          render();
+          console.log("Loaded saved E-Office Excel report from this browser:", DATA.records.length);
+          return;
+        }
+      }
+    } catch (storageError) {
+      console.warn("Could not read saved E-Office report; loading published data.json instead.", storageError);
+    }
+
     const response =
       await fetch(
         "data.json?v=" +
@@ -1705,6 +1723,14 @@ document.addEventListener(
 function setUploadedEofficeData(nextData) {
   if (!nextData || !Array.isArray(nextData.records) || !nextData.records.length) {
     throw new Error("The uploaded Excel file contains no section/unit records.");
+  }
+  // Save the latest upload in this browser so it survives refresh/reopen.
+  // GitHub Pages cannot write back to data.json or share this upload with other users.
+  try {
+    localStorage.setItem("chittoor_eoffice_uploaded_report_v1", JSON.stringify(nextData));
+  } catch (storageError) {
+    console.error("Could not persist uploaded report in browser storage:", storageError);
+    throw new Error("The report was read, but this browser could not save it for refresh. Check browser storage/privacy settings and try again.");
   }
   DATA = nextData;
   window.__eofficeUploadedData = true;

@@ -3,7 +3,7 @@
    Supports the supplied AP E-Office "FILE SUMMARY REPORT"
    (Excel 2003 SpreadsheetML saved with .xls extension), plus
    ordinary .xlsx/.xls/.csv workbooks through SheetJS.
-   Uploaded data stays in this browser tab/session only.
+   The latest uploaded report is saved in this browser and restored after refresh.
    ============================================================ */
 (function () {
   "use strict";
@@ -221,7 +221,7 @@
         ? " active employees; excluded " + data.inactive_count + " inactive (# Section) records"
         : data.report_type === "section-summary" ? " section/unit records" : " records";
       say("✓ " + file.name + " loaded successfully: " + data.records.length + detail +
-        ". Dashboard figures refreshed. This browser-only upload is temporary; central storage is required to share it with all users and retain it after refresh.", "success");
+        ". Dashboard updated and saved in this browser. It will remain after refresh on this same browser/device.", "success");
     } catch (error) {
       console.error("E-Office upload error:", error);
       say("Upload failed: " + error.message, "error");
