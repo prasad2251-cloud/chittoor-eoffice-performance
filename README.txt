@@ -45,3 +45,16 @@ INACTIVE RULE: any employee whose Section field begins with # is marked inactive
 
 IMPORTANT DATA SHARING LIMITATION
 This package processes the Excel file in the browser. It does not yet save the upload to a central database. After browser refresh/reopen, GitHub Pages will load data.json again. To make one admin upload visible to every user persistently, a server-side backend (for example, a deployed Google Apps Script web app with restricted admin access and shared read access) must be configured and deployed. Do not put admin passwords or private credentials in these public GitHub files.
+
+LATEST DECEMBER EMPLOYEE REPORT FORMAT
+The upload parser has been updated for the newly supplied file
+R_1796874536069(2).xls (FILE DISPOSAL TIME TAKEN REPORT - DESIGNATION WISE).
+It reads the report period from column 2 and employee data from columns 1-13:
+S.No, Designation, Employee Name, Section, Opening Inbox+Created,
+Opening Parked, Files Created, Files Received, Files UnParked,
+Disposed A, Disposed B, Disposed Total C, Average Response Time.
+This version is verified against the latest uploaded workbook containing 74 employee rows.
+
+IMPORTANT: GitHub Pages is static hosting. Uploading through this page updates only
+that browser session. It does not securely save the workbook for all viewers. Shared,
+permanent updates and secure Admin Login require a server-side backend.

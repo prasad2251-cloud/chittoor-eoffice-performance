@@ -74,22 +74,22 @@
   function fromSpreadsheetML(xmlText, fileName) {
     const rows = xmlRows(xmlText);
     const periodRow = rows.find(r => clean(r[1]).toLowerCase().startsWith("period"));
-    const reportingPeriod = periodRow ? clean(periodRow[4] || periodRow[2]) : "";
+    const reportingPeriod = periodRow ? clean(periodRow[2] || periodRow[4]) : "";
 
     // AP E-Office FILE DISPOSAL TIME TAKEN REPORT (DESIGNATION WISE)
     // Columns: S.No, Designation, Employee Name, Section, Opening Inbox+Created,
     // Opening Parked, Created, Received, UnParked, Disposed A, Parked B, Total C, Avg response.
-    const employeeRows = rows.filter(r => /^\d+$/.test(clean(r[1])) && clean(r[3]) && clean(r[5]));
+    const employeeRows = rows.filter(r => /^\d+$/.test(clean(r[1])) && clean(r[3]) && clean(r[4]));
     if (employeeRows.length) {
       const allRecords = employeeRows.map(row => {
-        const section = clean(row[5]);
+        const section = clean(row[4]);
         const inactive = /^\s*#/.test(section);
-        const avgResponseText = clean(row[18]);
-        const openingInbox = num(row[7]);
-        const openingParked = num(row[9]);
-        const disposedA = num(row[14]);
-        const disposedB = num(row[15]);
-        const disposedC = num(row[16]);
+        const avgResponseText = clean(row[13]);
+        const openingInbox = num(row[5]);
+        const openingParked = num(row[6]);
+        const disposedA = num(row[10]);
+        const disposedB = num(row[11]);
+        const disposedC = num(row[12]);
         return {
           serial_no: clean(row[1]),
           designation: clean(row[2]),
@@ -99,9 +99,9 @@
           opening_balance: openingInbox + openingParked,
           opening_inbox_created: openingInbox,
           opening_parked_only: openingParked,
-          created: num(row[10]),
-          received: num(row[11]),
-          unparked: num(row[13]),
+          created: num(row[7]),
+          received: num(row[8]),
+          unparked: num(row[9]),
           disposed_closed: disposedA,
           disposed_forwarded: 0,
           disposed_total: disposedC || (disposedA + disposedB),
